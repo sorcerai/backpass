@@ -10,7 +10,7 @@ export const STATE_DIRNAME = ".backpass";
 
 export const ALL_HARNESSES = ["claude", "codex", "pi", "opencode", "grok", "cursor", "hermes"];
 /** Cursor IDE is deferred to v1.1 and only ever runs behind --include-cursor-ide. */
-export const OPT_IN_HARNESSES = ["cursor-ide"];
+export const OPT_IN_HARNESSES = ["cursor-ide", "antigravity"];
 
 /**
  * The ordered candidate ladders behind the auto-pick (ordered-defaults design, section 8.2).
