@@ -8,9 +8,18 @@ import { normalizeSkillsDir } from "./skills.js";
 export const CONFIG_FILENAME = ".backpassrc.json";
 export const STATE_DIRNAME = ".backpass";
 
-export const ALL_HARNESSES = ["claude", "codex", "pi", "opencode", "grok", "cursor", "hermes"];
+export const ALL_HARNESSES = ["claude", "codex", "pi", "opencode", "grok", "cursor", "hermes", "antigravity"];
 /** Cursor IDE is deferred to v1.1 and only ever runs behind --include-cursor-ide. */
-export const OPT_IN_HARNESSES = ["cursor-ide", "antigravity"];
+export const OPT_IN_HARNESSES = ["cursor-ide"];
+
+/** Short aliases accepted anywhere a harness id is supplied (e.g. `--harness agy`). */
+export const HARNESS_ALIASES = Object.freeze({ agy: "antigravity" });
+
+export function normalizeHarness(name) {
+  if (typeof name !== "string") return "";
+  const cleaned = name.trim().toLowerCase();
+  return HARNESS_ALIASES[cleaned] || cleaned;
+}
 
 /**
  * The ordered candidate ladders behind the auto-pick (ordered-defaults design, section 8.2).
@@ -462,12 +471,16 @@ function validate(config, { kind = "project", repoRoot = null } = {}) {
     throw new UserError(`config.theme must be "auto", "dark", or "light" (got "${config.theme}")`);
   }
   const known = new Set([...ALL_HARNESSES, ...OPT_IN_HARNESSES]);
-  for (const h of config.discovery.harnesses) {
+  const normalized = [];
+  for (const raw of config.discovery.harnesses) {
+    const h = normalizeHarness(raw);
     if (!known.has(h)) {
-      warn(`unknown harness "${h}" in config.discovery.harnesses - ignoring`);
+      warn(`unknown harness "${raw}" in config.discovery.harnesses - ignoring`);
+      continue;
     }
+    if (!normalized.includes(h)) normalized.push(h);
   }
-  config.discovery.harnesses = config.discovery.harnesses.filter((h) => known.has(h));
+  config.discovery.harnesses = normalized;
   parseSince(config.discovery.since);
   if (typeof config.discovery.includeOmp !== "boolean") {
     throw new UserError("config.discovery.includeOmp must be a boolean");
