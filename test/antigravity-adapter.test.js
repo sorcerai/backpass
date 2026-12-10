@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 import * as antigravity from "../src/discovery/adapters/antigravity.js";
-import { discoverTranscripts } from "../src/discovery/index.js";
+import { discoverTranscripts, getAdapter } from "../src/discovery/index.js";
 import { loadConfig } from "../src/config.js";
 import { resolveRepo } from "../src/repo.js";
 import { State } from "../src/state.js";
@@ -140,4 +140,13 @@ test("discoverTranscripts discovers antigravity transcripts for the matching rep
     if (prev === undefined) delete process.env.ANTIGRAVITY_BRAIN_DIR;
     else process.env.ANTIGRAVITY_BRAIN_DIR = prev;
   }
+});
+
+test("antigravity is enabled in default discovery harnesses and accepts agy alias", () => {
+  const repoDir = initRepo(path.join(tmpdir("agy-default"), "demo"));
+  const defaultCfg = loadConfig(repoDir);
+  assert.ok(defaultCfg.discovery.harnesses.includes("antigravity"));
+  const aliasCfg = loadConfig(repoDir, { discovery: { harnesses: ["agy", "antigravity"] } });
+  assert.deepEqual(aliasCfg.discovery.harnesses, ["antigravity"]);
+  assert.equal(getAdapter("agy")?.name, "antigravity");
 });
