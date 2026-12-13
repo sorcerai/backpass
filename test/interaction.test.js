@@ -207,7 +207,7 @@ test("opencode parent sessions are interactive and child sessions are not", asyn
 });
 
 function git(args, cwd) {
-  spawnSync("git", args, { cwd, stdio: "ignore" });
+  spawnSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 function initRepo() {

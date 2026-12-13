@@ -34,6 +34,7 @@ export const PROBE_MANIFEST = [
   "discovery/adapters/hermes.js",
   "discovery/adapters/cursor-cli.js",
   "discovery/adapters/cursor-ide.js",
+  "discovery/adapters/antigravity.js",
   "discovery/remote/frames.js",
   "discovery/remote/git-facts.js",
   "discovery/remote/runtime.js",
@@ -55,6 +56,8 @@ export const REMOTE_ENV_ALLOWLIST = [
   "PI_CODING_AGENT_SESSION_DIR",
   "BB_DATA_DIR",
   "BB_PI_BRIDGE_SESSION_DIR",
+  "ANTIGRAVITY_BRAIN_DIR",
+  "ANTIGRAVITY_HOME",
 ];
 
 const SRC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");

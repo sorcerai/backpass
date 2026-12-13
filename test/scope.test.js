@@ -9,7 +9,7 @@ import { loadConfig } from "../src/config.js";
 import { associateUser, associateUserRemote, passesProjectFilter, resolveScope } from "../src/scope.js";
 
 function git(args, cwd) {
-  execFileSync("git", args, { cwd, stdio: "ignore" });
+  execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 function initRepo(name) {

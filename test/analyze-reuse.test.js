@@ -63,7 +63,7 @@ process.exit(0);
 fs.chmodSync(fakeAcpx, 0o755);
 
 function git(args, cwd) {
-  spawnSync("git", args, { cwd, stdio: "ignore" });
+  spawnSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 function initRepo(memory) {

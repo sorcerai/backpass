@@ -16,7 +16,7 @@ import { State } from "../src/state.js";
 const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
 
 function git(args, cwd) {
-  execFileSync("git", args, { cwd, stdio: "ignore" });
+  execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 function initRepo(name) {

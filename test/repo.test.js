@@ -9,7 +9,7 @@ import { associate, passesStrict } from "../src/discovery/association.js";
 import { attachSiblingClones, ensureLocalExclude, listWorktrees, resolveRepo } from "../src/repo.js";
 
 function git(args, cwd) {
-  execFileSync("git", args, { cwd, stdio: "ignore" });
+  execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 function tempDir(prefix) {

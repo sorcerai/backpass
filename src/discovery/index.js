@@ -8,13 +8,14 @@ import * as opencode from "./adapters/opencode.js";
 import * as hermes from "./adapters/hermes.js";
 import * as cursorCli from "./adapters/cursor-cli.js";
 import * as cursorIde from "./adapters/cursor-ide.js";
+import * as antigravity from "./adapters/antigravity.js";
 
 import { associate, passesStrict } from "./association.js";
 import { collectHosts, resolveHostList } from "./hosts.js";
 import { createControlPath } from "./remote/ssh.js";
 import { isSelfSession } from "./self.js";
 import { classifyInteraction, emptyInteractionSignals, hasInteractionSignals } from "../interaction.js";
-import { sinceCutoff } from "../config.js";
+import { normalizeHarness, sinceCutoff } from "../config.js";
 import { emitProgress } from "../progress.js";
 import { warn } from "../logger.js";
 import { transcriptIdentity } from "../transcript.js";
@@ -29,10 +30,11 @@ export const ADAPTERS = Object.assign(Object.create(null), {
   hermes,
   cursor: cursorCli,
   "cursor-ide": cursorIde,
+  antigravity,
 });
 
 export function getAdapter(harness) {
-  return ADAPTERS[harness] || null;
+  return ADAPTERS[normalizeHarness(harness)] || null;
 }
 
 /**

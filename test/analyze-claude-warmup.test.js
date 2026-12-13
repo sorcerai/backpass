@@ -64,7 +64,7 @@ if (argv.includes("sessions") && argv.includes("new")) {
 for (const file of [fakeAcpx, fakeClaude, fakePi]) fs.chmodSync(file, 0o755);
 
 function git(args, cwd) {
-  spawnSync("git", args, { cwd, stdio: "ignore" });
+  spawnSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 function initRepo() {

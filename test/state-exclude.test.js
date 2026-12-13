@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { State } from "../src/state.js";
 
 function git(args, cwd) {
-  return execFileSync("git", args, { cwd, encoding: "utf8" });
+  return execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, encoding: "utf8" });
 }
 
 function initRepo() {

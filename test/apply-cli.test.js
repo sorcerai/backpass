@@ -53,7 +53,7 @@ const MEMORY_TEXT = [
 const DRIFT_BULLET = "- GitHub's raw rollup returns superseded check runs; collapse them.\n";
 
 function git(args, cwd) {
-  execFileSync("git", args, { cwd, stdio: "ignore" });
+  execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 function initRepo() {

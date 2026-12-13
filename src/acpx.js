@@ -360,10 +360,17 @@ function assertNotAcpxBudgetKill({
  * @param {{ sessionName: () => string }} options
  */
 export async function runModelCall(call, pick, { sessionName }) {
-  const result = pick.effort
-    ? await sessionPrompt({ ...call, effort: pick.effort, sessionName: sessionName() })
-    : await execOneShot(call);
-  return assertNonEmptyOutput(result, pick);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const result = pick.effort
+        ? await sessionPrompt({ ...call, effort: pick.effort, sessionName: sessionName() })
+        : await execOneShot(call);
+      return assertNonEmptyOutput(result, pick);
+    } catch (err) {
+      if (!(err instanceof AcpxError) || err.timedOut || attempt >= 2 || !/\b429\b/.test(err.stderr)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
+    }
+  }
 }
 
 /**
@@ -717,10 +724,15 @@ export async function openSession({
         // `exit 130` would read as the adapter refusing the effort key.
         const timedOut = endedAtTimeout(set);
         const detail = timedOut ? "timed out" : firstLine(set.stderr) || `exit ${set.code}`;
-        throw new AcpxError(`acpx ${agent} could not apply invocation-scoped effort=${effort}: ${detail}`, {
-          ...set,
-          timedOut,
-        });
+        if (agent === "codex" && !timedOut && /-32602|invalid params|unsupported config option/i.test(set.stderr)) {
+          const note = `${agent} did not accept effort=${effort}; continuing with the adapter default`;
+          notes.push(note);
+        } else {
+          throw new AcpxError(`acpx ${agent} could not apply invocation-scoped effort=${effort}: ${detail}`, {
+            ...set,
+            timedOut,
+          });
+        }
       }
     }
   } catch (err) {

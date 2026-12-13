@@ -118,7 +118,7 @@ fs.writeFileSync(statePath, JSON.stringify(state));
 fs.chmodSync(FAKE_ACPX, 0o755);
 
 function git(args, cwd) {
-  execFileSync("git", args, { cwd, stdio: "ignore" });
+  execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 /**

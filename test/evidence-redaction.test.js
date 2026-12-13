@@ -269,7 +269,7 @@ test("a raw-derived secret echoed by the analysis model never reaches evidence, 
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "backpass-redact-home-"));
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "backpass-redact-repo-")));
   fs.writeFileSync(path.join(dir, "AGENTS.md"), MEMORY);
-  const git = (args) => spawnSync("git", args, { cwd: dir, stdio: "ignore" });
+  const git = (args) => spawnSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd: dir, stdio: "ignore" });
   git(["init", "--quiet", "-b", "main"]);
   git(["config", "user.email", "test@example.com"]);
   git(["config", "user.name", "test"]);

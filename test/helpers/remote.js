@@ -29,7 +29,7 @@ export function tmpdir(prefix) {
 }
 
 export function initRepo(dir, remote) {
-  const git = (args) => execFileSync("git", args, { cwd: dir, stdio: "ignore" });
+  const git = (args) => execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd: dir, stdio: "ignore" });
   fs.mkdirSync(dir, { recursive: true });
   git(["init", "-q", "-b", "main"]);
   git(["config", "user.email", "test@example.com"]);

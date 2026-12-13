@@ -132,7 +132,7 @@ process.exit(0);
 fs.chmodSync(fakeAcpx, 0o755);
 
 function git(args, cwd) {
-  execFileSync("git", args, { cwd, stdio: "ignore" });
+  execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd, stdio: "ignore" });
 }
 
 /** A monorepo checkout with a root memory file and one nested one. */

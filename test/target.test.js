@@ -321,7 +321,7 @@ test("the CLI accepts --target only where a run narrows, and refuses it with --m
     ["add", "-A"],
     ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "i"],
   ]) {
-    execFileSync("git", args, { cwd: dir, stdio: "ignore" });
+    execFileSync("git", ["-c", "commit.gpgsign=false", ...args], { cwd: dir, stdio: "ignore" });
   }
   const run = (...args) =>
     spawnSync(process.execPath, [CLI, ...args], { cwd: dir, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });

@@ -139,6 +139,10 @@ if (argv.includes("status")) {
 const setAt = argv.indexOf("set");
 if (setAt >= 0) {
   const key = argv[setAt + 1];
+  if (key === "reasoning_effort" && process.env.FAKE_INVALID_EFFORT) {
+    process.stderr.write("ACP error -32602: Invalid params\\n");
+    process.exit(1);
+  }
   if (key === "model" || key === "thought_level") {
     fs.writeFileSync(settings, JSON.stringify({ mutated: true, key }));
   }
@@ -209,6 +213,11 @@ if (argv.includes("sessions") && argv.includes("new")) {
   process.exit(0);
 }
 if (argv.includes("exec")) {
+  if (process.env.FAKE_RATE_LIMIT_MARKER && !fs.existsSync(process.env.FAKE_RATE_LIMIT_MARKER)) {
+    fs.writeFileSync(process.env.FAKE_RATE_LIMIT_MARKER, "1");
+    process.stderr.write("429 rate limit\\n");
+    process.exit(1);
+  }
   spawnWrappedPi();
   spawnOverriddenAgent();
   process.stdout.write('{"edits":[],"notes":[]}\\n');
@@ -246,7 +255,7 @@ fs.writeFileSync(piLog, "");
 fs.writeFileSync(grokLog, "");
 fs.writeFileSync(codexLog, "");
 
-const { execOneShot, openSession, sessionPrompt } = await import("../src/acpx.js");
+const { execOneShot, openSession, runModelCall, sessionPrompt } = await import("../src/acpx.js");
 const { prepareHarnessInvocation } = await import("../src/harness-invoke.js");
 
 const promptFile = path.join(binDir, "prompt.md");
@@ -633,6 +642,40 @@ test("Codex session passes --model at create and ACP set reasoning_effort, never
   assert.equal(created.INITIAL_AGENT_MODE, null);
   assert.ok(!calls.some((c) => c.argv.includes("set-mode")));
   assert.deepEqual(jsonl(codexLog), []);
+});
+
+test("Codex continues with default effort when its config option is rejected", async () => {
+  resetLogsAndSettings();
+  process.env.FAKE_INVALID_EFFORT = "1";
+  try {
+    const session = await openSession({
+      agent: "codex",
+      effort: "high",
+      sessionName: "bp-codex-invalid-effort",
+      cwd: workDir,
+    });
+    assert.match(session.notes.join("\n"), /default/i);
+    await session.close();
+  } finally {
+    delete process.env.FAKE_INVALID_EFFORT;
+  }
+});
+
+test("model call retries a transient 429 and returns the response", async () => {
+  const marker = path.join(binDir, "rate-limit-marker");
+  fs.rmSync(marker, { force: true });
+  process.env.FAKE_RATE_LIMIT_MARKER = marker;
+  try {
+    const result = await runModelCall(
+      { agent: "pi", promptFile, cwd: workDir },
+      { agent: "pi" },
+      { sessionName: () => "unused" },
+    );
+    assert.deepEqual(JSON.parse(result.text), { edits: [], notes: [] });
+  } finally {
+    delete process.env.FAKE_RATE_LIMIT_MARKER;
+    fs.rmSync(marker, { force: true });
+  }
 });
 
 test("OpenCode session with no effort passes --model at create and does not set effort", async () => {
